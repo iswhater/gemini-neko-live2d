@@ -1,0 +1,12 @@
+{
+  "name": "live2d-modeling-pipeline",
+  "displayName": "Live2D Modeling Pipeline",
+  "version": "1.0.0",
+  "description": "End-to-end Live2D character modeling workflow: 2K RGBA multi-pass layer decomposition, Cubism-valid PSD export (ag-psd), automated .moc3/.cmo3 rigging (PSD2Live), physics damping tuning, and WebGL2 + MediaPipe 52-Blendshape webcam tracking.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Turn this character illustration into an advanced 50-layer Live2D model with Cubism PSD and WebGL2 webcam tracking",
+    "Export a Cubism-valid layered PSD and auto-rigged .moc3/.cmo3 package with tuned non-jelly ear physics",
+    "Audit and fix Live2D layer bugs: black blush, floating ears/headwear, green chroma fringe, and head-turn gaps"
+  ]
+}

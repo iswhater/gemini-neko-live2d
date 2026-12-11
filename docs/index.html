@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starlight Catgirl — Live2D Advanced Studio v2 (51 Layers · Webcam Face Capture)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="loading-overlay">
+      <div class="loader-ring"></div>
+      <div class="loader-text" id="loader-text">正在加载 51 组 2K Live2D 分层纹理与 2.5D 球面网格骨骼...</div>
+    </div>
+
+    <!-- Main Interactive WebGL2 Live2D Stage -->
+    <div id="stage-wrap" class="bg-starlight">
+      <canvas id="bg-stars-canvas"></canvas>
+      <canvas id="live2d-canvas"></canvas>
+
+      <div id="interaction-toast">✨ 好痒喵~ 摸头好开心！</div>
+
+      <!-- Floating Live Webcam Face Capture PiP -->
+      <div id="cam-pip">
+        <div class="cam-pip-hdr">
+          <span id="cam-pip-status">● 面捕预览</span>
+          <button class="mini-btn" id="btn-pip-close" title="关闭摄像头">✕</button>
+        </div>
+        <canvas id="cam-pip-canvas" width="224" height="168"></canvas>
+        <div class="cam-pip-foot">
+          <div id="cam-pip-telemetry">YAW 0° · PIT 0° · ROL 0°</div>
+          <div class="cam-pip-actions">
+            <button class="mini-btn on" id="btn-pip-cal">🎯 校准中心</button>
+            <button class="mini-btn" id="btn-pip-mesh">网格开/关</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Left Brand & Telemetry -->
+      <div class="hud-top-left">
+        <div class="brand-pill">
+          <span class="brand-dot"></span>
+          <div>
+            <div class="brand-title">Starlight Catgirl · Live2D 先进级模型 v2</div>
+            <div class="brand-sub">Nano Banana 3 分层重构 · WebGL2 球面网格 + 52维摄像头面捕</div>
+          </div>
+        </div>
+        <div class="hud-chips">
+          <span class="chip">分辨率 <strong>1728 × 2304 (2K)</strong></span>
+          <span class="chip">图层 <strong id="hud-layer-count">51</strong></span>
+          <span class="chip">顶点数 <strong id="hud-vert-count">--</strong></span>
+          <span class="chip">FPS <strong id="hud-fps">60</strong></span>
+        </div>
+      </div>
+
+      <!-- Bottom-Left Camera & Quick Modes Dock -->
+      <div class="hud-bottom-left">
+        <div class="dock-group">
+          <button class="dock-btn active" data-cam="full">全身 Full</button>
+          <button class="dock-btn" data-cam="bust">半身 Bust</button>
+          <button class="dock-btn" data-cam="face">面部特写 Face</button>
+        </div>
+        <div class="dock-group">
+          <button class="dock-btn" id="btn-webcam-dock">📹 摄像头面捕</button>
+          <button class="dock-btn" id="btn-wireframe">🕸 网格</button>
+          <button class="dock-btn active" id="btn-tracking">👁 视线追踪</button>
+          <button class="dock-btn active" id="btn-stars-fx">✦ 星芒</button>
+          <button class="dock-btn" id="btn-headpat">🖐 摸头</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Collapsible Live2D Studio Panel -->
+    <aside id="sidebar">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="expr">表情动作</button>
+        <button class="tab-btn" data-tab="mocap">面捕追踪</button>
+        <button class="tab-btn" data-tab="params">参数调校</button>
+        <button class="tab-btn" data-tab="layers">51层树</button>
+        <button class="tab-btn" data-tab="studio">舞台导出</button>
+      </div>
+
+      <!-- Tab 1: Expressions & Motions -->
+      <div class="tab-body active" id="tab-expr">
+        <div class="section-card">
+          <div class="section-title">
+            <span>表情预设 Expressions</span>
+            <span style="color: var(--accent-pink); font-size: 10px;">平滑插值</span>
+          </div>
+          <div class="expr-grid" id="expr-grid">
+            <button class="expr-btn active" data-expr="default">✨ 默认微笑</button>
+            <button class="expr-btn" data-expr="happy">😊 开心弯眼</button>
+            <button class="expr-btn" data-expr="shy">💗 害羞脸红</button>
+            <button class="expr-btn" data-expr="cat">🐱 猫猫狡黠 :3</button>
+            <button class="expr-btn" data-expr="surprised">😮 惊喜张口</button>
+            <button class="expr-btn" data-expr="sleepy">🌙 困倦微醺</button>
+            <button class="expr-btn" data-expr="winkR">😉 右眼 Wink</button>
+            <button class="expr-btn" data-expr="puff">🫧 鼓腮生气</button>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title"><span>动态与语音口型 Motion &amp; Lip-Sync</span></div>
+          <div class="toggle-row">
+            <span>自动呼吸与自然待机</span>
+            <label class="switch"><input type="checkbox" id="chk-idle" checked /><span class="switch-track"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span>自动眨眼与猫耳抽动</span>
+            <label class="switch"><input type="checkbox" id="chk-blink" checked /><span class="switch-track"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span>节拍律动摇摆 (Idle Dance)</span>
+            <label class="switch"><input type="checkbox" id="chk-dance" /><span class="switch-track"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span>模拟说话口型演示 (A/I/U/E/O)</span>
+            <label class="switch"><input type="checkbox" id="chk-demo-talk" /><span class="switch-track"></span></label>
+          </div>
+          <button class="action-btn" id="btn-mic">🎤 开启实时麦克风口型同步</button>
+          <div class="mic-meter"><div class="mic-meter-fill" id="mic-fill"></div></div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title"><span>互动提示 Tips</span></div>
+          <div style="font-size: 11.5px; color: var(--text-muted); line-height: 1.65;">
+            • 点击底部 <strong>📹 摄像头面捕</strong> 即可启用 MediaPipe 478 点 + 52 ARKit 表情实时动捕。<br />
+            • 点击角色头部或猫耳：触发「摸头杀」与星芒粒子特效。<br />
+            • 滚轮缩放 / 拖拽平移，可近距离检查 2K 虹膜、刘海投影与无接缝发冠。
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Real-Time Webcam Face Capture (MediaPipe 52 Blendshapes) -->
+      <div class="tab-body" id="tab-mocap">
+        <div class="section-card">
+          <div class="section-title">
+            <span>实时摄像头面捕 Face Capture</span>
+            <span class="status-badge" id="cam-status-badge" data-kind="idle">未开启</span>
+          </div>
+          <div style="font-size: 11.5px; color: var(--text-muted); line-height: 1.6;">
+            基于 <strong>MediaPipe FaceLandmarker</strong>（478 3D 关键点 + 52 ARKit 表情权重 + 4×4 头部姿态矩阵 + One-Euro 低延迟滤波），支持独立单眼 Wink、视线、左右眉毛、张口元音与鼓腮捕捉。
+          </div>
+          <button class="action-btn primary" id="btn-webcam-main">📹 开启摄像头面部捕捉</button>
+          <button class="action-btn" id="btn-webcam-cal">🎯 校准中立姿态 (Calibrate)</button>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title"><span>面捕调校 Calibration &amp; Filter</span></div>
+          <div class="toggle-row">
+            <span>镜像模式 (Mirror Mode)</span>
+            <label class="switch"><input type="checkbox" id="chk-cam-mirror" checked /><span class="switch-track"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span>预览画面叠加 478 点网格</span>
+            <label class="switch"><input type="checkbox" id="chk-cam-mesh" checked /><span class="switch-track"></span></label>
+          </div>
+          <div class="param-row">
+            <div class="param-head"><span class="param-name">TrackingSensitivity (灵敏度)</span><span class="param-val" id="val-cam-sens">1.00</span></div>
+            <input type="range" id="rng-cam-sens" min="0.4" max="1.8" step="0.05" value="1.0" />
+          </div>
+          <div class="param-row">
+            <div class="param-head"><span class="param-name">OneEuroSmoothness (抗抖平滑)</span><span class="param-val" id="val-cam-smooth">0.55</span></div>
+            <input type="range" id="rng-cam-smooth" min="0" max="1" step="0.05" value="0.55" />
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title"><span>支持追踪维度 52 ARKit Blendshapes</span></div>
+          <div style="font-size: 11px; color: var(--text-muted); line-height: 1.7;">
+            ✓ 头部三轴欧拉角：Yaw / Pitch / Roll（含身体联动）<br />
+            ✓ 双眼独立眨眼 &amp; 单眼 Wink / 瞪大惊奇<br />
+            ✓ 实时眼球视线追踪（上下左右）<br />
+            ✓ 左右眉毛独立挑眉 / 皱眉<br />
+            ✓ 张口元音口型（JawOpen / Smile / Funnel / Pucker）<br />
+            ✓ 鼓腮气鼓鼓（CheekPuff）+ 大笑自动触发弯眼
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Live2D Cubism Standard Parameters -->
+      <div class="tab-body" id="tab-params">
+        <div class="section-card">
+          <div class="section-title">
+            <span>Live2D 核心参数控制</span>
+            <button class="mini-btn" id="btn-reset-params">重置</button>
+          </div>
+          <div class="toggle-row">
+            <span>手动参数接管（暂停鼠标/面捕）</span>
+            <label class="switch"><input type="checkbox" id="chk-manual" /><span class="switch-track"></span></label>
+          </div>
+          <div id="param-sliders" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </div>
+
+      <!-- Tab 4: 51-Layer Inspector -->
+      <div class="tab-body" id="tab-layers">
+        <div class="section-card">
+          <div class="section-title">
+            <span>Nano Banana 3 分层树 (51层)</span>
+            <button class="mini-btn" id="btn-show-all-layers">全部恢复</button>
+          </div>
+          <div style="font-size: 11px; color: var(--text-muted);">
+            可单独隐藏或独显（Solo）任意部件，验证无接缝发冠、刘海投影、颈部阴影与腿部遮挡。
+          </div>
+          <div id="layer-tree" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </div>
+
+      <!-- Tab 5: Studio & Export -->
+      <div class="tab-body" id="tab-studio">
+        <div class="section-card">
+          <div class="section-title"><span>舞台背景 Background</span></div>
+          <div class="expr-grid">
+            <button class="expr-btn active" data-bg="bg-starlight">🌌 星夜光晕</button>
+            <button class="expr-btn" data-bg="bg-studio">🎬 暗灰棚拍</button>
+            <button class="expr-btn" data-bg="bg-white">⬜ 纯白检验</button>
+            <button class="expr-btn" data-bg="bg-chroma">🟩 OBS 绿幕</button>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title"><span>网格与物理调校</span></div>
+          <div class="param-row">
+            <div class="param-head"><span class="param-name">PhysicsStrength (物理惯性)</span><span class="param-val" id="val-phys">1.00</span></div>
+            <input type="range" id="rng-phys" min="0" max="2" step="0.05" value="1" />
+          </div>
+          <div class="param-row">
+            <div class="param-head"><span class="param-name">WindBreeze (微风强度)</span><span class="param-val" id="val-wind">0.45</span></div>
+            <input type="range" id="rng-wind" min="0" max="2" step="0.05" value="0.45" />
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title"><span>导出与工程产物 Deliverables</span></div>
+          <button class="action-btn primary" id="btn-snapshot">📸 导出当前姿态透明 PNG 截图</button>
+          <div style="font-size: 11.5px; color: var(--text-muted); line-height: 1.65;">
+            已同步生成 Live2D Cubism 生产文件：<br />
+            • <code style="color:#c4b5fd;">output/starlight_catgirl_live2d.psd</code>（8 组目录 / 51 层 2K RGBA + 剪贴蒙版）<br />
+            • <code style="color:#c4b5fd;">output/layers/01..51_*.png</code>（全套 2K 独立透明 PNG）<br />
+            • <code style="color:#c4b5fd;">output/parts_sheet.png</code>（全 51 部件拆解总览图）
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <button class="sidebar-toggle" id="sidebar-toggle" title="展开/收起控制台">❯</button>
+  </div>
+
+  <script src="face_tracker.js?v=8"></script>
+  <script src="engine.js?v=8"></script>
+</body>
+</html>

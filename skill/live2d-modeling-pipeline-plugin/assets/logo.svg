@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6C5CE7"/>
+      <stop offset="55%" stop-color="#8E6BFF"/>
+      <stop offset="100%" stop-color="#E879F9"/>
+    </linearGradient>
+    <linearGradient id="layerTop" x1="30" y1="28" x2="98" y2="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E9E5FF"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded badge with ~10% safe margin -->
+  <rect x="12" y="12" width="104" height="104" rx="24" fill="url(#bg)"/>
+  <!-- Bottom mesh layer -->
+  <path d="M64 96L28 78L64 62L100 78L64 96Z" fill="#2E1065" fill-opacity="0.45" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Middle rigging layer -->
+  <path d="M64 81L28 63L64 47L100 63L64 81Z" fill="#4C1D95" fill-opacity="0.55" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Top Live2D ArtMesh layer -->
+  <path d="M64 66L28 48L64 32L100 48L64 66Z" fill="url(#layerTop)" stroke="#2E1065" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Deformer mesh crosshairs & 4-point star spark -->
+  <path d="M46 40L82 56M82 40L46 56" stroke="#6C5CE7" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.7"/>
+  <circle cx="64" cy="48" r="4" fill="#6C5CE7"/>
+  <path d="M97 25L99.5 31.5L106 34L99.5 36.5L97 43L94.5 36.5L88 34L94.5 31.5L97 25Z" fill="#FDE047" stroke="#2E1065" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>
